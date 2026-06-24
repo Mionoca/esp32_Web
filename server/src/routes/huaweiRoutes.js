@@ -35,10 +35,11 @@ function normalizePayload(body = {}) {
 }
 
 router.get("/config", (req, res) => {
+  const missing = getMissingHuaweiConfig();
   res.json({
     config: getHuaweiConfigPublic(),
-    missing: getMissingHuaweiConfig(),
-    connected: Boolean(tokenManager.token),
+    missing,
+    connected: Boolean(tokenManager.token) || missing.length === 0,
   });
 });
 

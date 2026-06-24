@@ -44,6 +44,58 @@ async function clearHistory(req, res, next) {
   }
 }
 
+function toNumber(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+function toBoolOrNull(value) {
+  if (value === undefined || value === null || value === "") {
+    return null;
+  }
+  if (typeof value === "boolean") {
+    return value;
+  }
+  if (typeof value === "number") {
+    return value !== 0;
+  }
+  const normalized = String(value).trim().toLowerCase();
+  if (["1", "true", "on", "open", "enabled", "alarm"].includes(normalized)) {
+    return true;
+  }
+  if (["0", "false", "off", "close", "closed", "disabled"].includes(normalized)) {
+    return false;
+  }
+  return null;
+}
+
+router.post("/status", async (req, res, next) => {
+  try {
+    const body = req.body || {};
+    const deviceId = String(body.deviceId || config.huawei.deviceId || "esp32").trim();
+    if (!deviceId) {
+      res.status(400).json({ message: "deviceId is required" });
+      return;
+    }
+
+    const row = await DeviceHistory.create({
+      deviceId,
+      lockState: toBoolOrNull(body.lockState),
+      vibrationAlarm: toBoolOrNull(body.vibrationAlarm),
+      gasRaw: toNumber(body.gasRaw),
+      gasVoltageMv: toNumber(body.gasVoltageMv),
+      temperature: toNumber(body.temperature),
+      humidity: toNumber(body.humidity),
+      rawProperties: body,
+      reportTime: new Date(),
+    });
+
+    res.json({ ok: true, data: row });
+  } catch (error) {
+    next(error);
+  }
+});
+
 export async function handleDeviceCommand(req, res, next) {
   try {
     const missingHuaweiConfig = getMissingHuaweiConfig();

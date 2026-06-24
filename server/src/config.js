@@ -46,6 +46,14 @@ export const config = {
     deviceId: process.env.HUAWEI_DEVICE_ID || "",
     serviceId: process.env.HUAWEI_SERVICE_ID || "savebox_state",
   },
+  ai: {
+    provider: process.env.AI_PROVIDER || "mimo",
+    baseUrl: normalizeUrl(process.env.AI_BASE_URL || "https://api.xiaomimimo.com/v1"),
+    apiKey: process.env.AI_API_KEY || "",
+    model: process.env.AI_MODEL || "mimo-v2.5",
+    timeoutMs: parseNumber(process.env.AI_TIMEOUT_MS, 20000),
+    maxHistory: parseNumber(process.env.AI_MAX_HISTORY, 120),
+  },
 };
 
 export function getMissingHuaweiConfig() {
@@ -65,6 +73,19 @@ export function getMissingHuaweiConfig() {
 
 export function hasHuaweiConfig() {
   return getMissingHuaweiConfig().length === 0;
+}
+
+export function getMissingAiConfig() {
+  const requiredEntries = [
+    ["AI_API_KEY", config.ai.apiKey],
+    ["AI_BASE_URL", config.ai.baseUrl],
+    ["AI_MODEL", config.ai.model],
+  ];
+  return requiredEntries.filter(([, value]) => !value).map(([key]) => key);
+}
+
+export function hasAiConfig() {
+  return getMissingAiConfig().length === 0;
 }
 
 export function assertRequiredHuaweiConfig() {
@@ -107,5 +128,14 @@ export function getHuaweiConfigPublic() {
     deviceId: config.huawei.deviceId,
     serviceId: config.huawei.serviceId,
     hasPassword: Boolean(config.huawei.iamPassword),
+  };
+}
+
+export function getAiConfigPublic() {
+  return {
+    provider: config.ai.provider,
+    baseUrl: config.ai.baseUrl,
+    model: config.ai.model,
+    configured: hasAiConfig(),
   };
 }

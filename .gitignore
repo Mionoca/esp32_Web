@@ -1,0 +1,29 @@
+# Environment and local overrides
+.env
+.env.*
+!.env.example
+server/.env
+server/.env.*
+!server/.env.example
+web/.env
+web/.env.*
+!web/.env.example
+
+# Dependencies
+node_modules/
+server/node_modules/
+web/node_modules/
+
+# Build output and generated artifacts
+dist/
+web/dist/
+outputs/
+
+# Runtime uploads
+uploads/
+server/uploads/
+
+# Editor and OS files
+.vscode/
+.DS_Store
+Thumbs.db
